@@ -22,12 +22,12 @@ constexpr auto GenreIs(Genre genre) {
 
 template <BookPredicate... Preds>
 constexpr auto all_of(Preds... preds) {
-    return [preds...](const Book &book) { return (preds(book) && ...); };
+    return [... ps = std::move(preds)](const Book &book) { return (ps(book) && ...); };
 }
 
 template <BookPredicate... Preds>
 constexpr auto any_of(Preds... preds) {
-    return [preds...](const Book &book) { return (preds(book) || ...); };
+    return [... ps = std::move(preds)](const Book &book) { return (ps(book) || ...); };
 }
 
 template <BookIterator It, BookSentinel<It> Sent, BookPredicate Pred>

@@ -1,13 +1,14 @@
 #pragma once
 
 #include <algorithm>
+#include <expected>
 #include <flat_map>
 #include <iterator>
 #include <numeric>
-#include <expected>
 #include <random>
 #include <stdexcept>
 #include <string_view>
+#include <type_traits>
 
 #include "book_database.hpp"
 #include "comparators.hpp"
@@ -21,31 +22,23 @@ auto buildAuthorHistogramFlat(const BookDatabase<T> &cont, Comparator comp = {})
         return Result{};
     }
 
-    std::vector<std::string_view> authors;
-    authors.reserve(cont.size());
+    Result authors_histogram(std::move(comp));
     for (auto &&book : cont) {
-        authors.push_back(book.author);
+        ++authors_histogram[std::string_view(book.author)];
     }
-    std::sort(authors.begin(), authors.end(), comp);
-
-    std::vector<uint32_t> counts;
-    counts.reserve(authors.size());
-    std::vector<std::string_view> unique_authors;
-    unique_authors.reserve(authors.size());
-
-    unique_authors.push_back(authors.front());
-    counts.push_back(1);
-    for (auto it = std::next(authors.begin()); it != authors.end(); ++it) {
-        if (comp(unique_authors.back(), *it)) {
-            unique_authors.push_back(*it);
-            counts.push_back(1);
-        } else {
-            ++counts.back();
-        }
-    }
-
-    return Result(std::sorted_unique, std::move(unique_authors), std::move(counts), std::move(comp));
+    return authors_histogram;
 }
+
+struct GenreStats {
+    double total_rating = 0.0;
+    size_t count = 0;
+
+    GenreStats &operator+=(const GenreStats &stats) noexcept {
+        total_rating += stats.total_rating;
+        count += stats.count;
+        return *this;
+    }
+};
 
 template <BookIterator It, BookSentinel<It> Sent>
 auto calculateGenreRatings(It first, Sent last) {
@@ -54,25 +47,18 @@ auto calculateGenreRatings(It first, Sent last) {
         return Result{};
     }
 
-    std::vector<std::pair<bookdb::Genre, double>> genre_ratings;
-    genre_ratings.reserve(std::distance(first, last));
-    std::transform(first, last, std::back_inserter(genre_ratings),
-                   [](const auto &book) { return std::make_pair(book.genre, book.rating); });
-    std::sort(genre_ratings.begin(), genre_ratings.end(),
-              [](const auto &lhs, const auto &rhs) { return lhs.first < rhs.first; });
+    std::flat_map<Genre, GenreStats> stats;
+    std::for_each(first, last, [&stats](const auto &value) {
+        stats.try_emplace(value.genre, GenreStats{0., 0}).first->second += GenreStats{value.rating, 1};
+    });
 
-    std::vector<bookdb::Genre> genre;
-    genre.reserve(genre_ratings.size());
-    std::vector<double> ratings;
-    ratings.reserve(genre_ratings.size());
-    for (auto chunk : genre_ratings | std::views::chunk_by(
-                                          [](const auto &lhs, const auto &rhs) { return lhs.first == rhs.first; })) {
-        genre.push_back(chunk.front().first);
-        ratings.push_back(std::accumulate(chunk.begin(), chunk.end(), 0.,
-                                          [](double init, const auto &value) { return init + value.second; }) /
-                          chunk.size());
+    Result authors_histogram;
+    for (auto &&s : stats) {
+        const auto [rating, count] = s.second;
+        authors_histogram.emplace(s.first, rating / count);
     }
-    return Result(std::sorted_unique, std::move(genre), std::move(ratings));
+
+    return authors_histogram;
 }
 
 template <BookContainerLike T>

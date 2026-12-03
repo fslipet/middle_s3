@@ -22,8 +22,8 @@ constexpr std::string StrTolower(std::string_view s) {
 
 constexpr Genre GenreFromString(std::string_view s) {
     // Ваш код здесь
-    static const std::vector<std::string_view> string_genre{"biography", "fiction", "mystery", "nonfiction", "scifi"};
-    static const std::vector<Genre> genre{
+    static const std::array<std::string_view, 5> string_genre{"biography", "fiction", "mystery", "nonfiction", "scifi"};
+    static const std::array<Genre, 5> genre{
         Genre::Biography, Genre::Fiction, Genre::Mystery, Genre::NonFiction, Genre::SciFi,
     };
 

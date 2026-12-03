@@ -5,6 +5,7 @@
 namespace bookdb::comp {
 
 struct LessByAuthor {
+    std::string_view author;
     constexpr bool operator()(const Book &lhs, const Book &rhs) const noexcept { return lhs.author < rhs.author; }
 };
 
@@ -17,6 +18,7 @@ struct LessByYear {
 };
 
 struct LessByGenre {
+    constexpr bool operator()(Genre lhs, Genre rhs) const noexcept { return lhs < rhs; }
     constexpr bool operator()(const Book &lhs, const Book &rhs) const noexcept { return lhs.genre < rhs.genre; }
 };
 

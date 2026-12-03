@@ -19,10 +19,41 @@ TEST(BookDatabase, Empty) {
     ASSERT_TRUE(db.GetAuthors().empty());
 }
 
+auto GetDataBase1() {
+    return bookdb::BookDatabase{{"Animal Farm", "George Orwell", 1945, bookdb::Genre::Fiction, 4.4, 143},
+                                {"The Great Gatsby", "F. Scott Fitzgerald", 1925, bookdb::Genre::Fiction, 4.5, 120},
+                                {"To Kill a Mockingbird", "Harper Lee", 1960, bookdb::Genre::Fiction, 4.8, 156}};
+}
+
+auto GetDataBase2() {
+    return bookdb::BookDatabase{{"Animal Farm", "George Orwell", 1945, bookdb::Genre::Fiction, 4.4, 143},
+                                {"Animal Farm1", "George Orwell", 1946, bookdb::Genre::Fiction, 4.3, 142},
+                                {"Animal Farm2", "George Orwell", 1947, bookdb::Genre::Fiction, 4.2, 141}};
+}
+
+auto GetDataBase3() {
+    return bookdb::BookDatabase{{"Animal Farm", "George Orwell", 1945, bookdb::Genre::Fiction, 4.4, 143},
+                                {"The Great Gatsby", "F. Scott Fitzgerald", 1925, bookdb::Genre::Fiction, 4.6, 120},
+                                {"To Kill a Mockingbird", "Harper Lee", 1960, bookdb::Genre::Mystery, 4.8, 156},
+                                {"Animal Farm1", "George Orwell", 1946, bookdb::Genre::Mystery, 4.5, 142},
+                                {"Animal Farm2", "George Orwell", 1947, bookdb::Genre::Mystery, 4.2, 141},
+                                {"To Kill a Mockingbird2", "Harper Lee", 1961, bookdb::Genre::Unknown, 4.8, 16}};
+}
+
+auto GetDataBase4() {
+    return bookdb::BookDatabase{{"Animal Farm", "George Orwell", 1945, bookdb::Genre::Fiction, 4.4, 143},
+                                {"The Great Gatsby", "F. Scott Fitzgerald", 1925, bookdb::Genre::Fiction, 4.5, 120},
+                                {"To Kill a Mockingbird", "Harper Lee", 1960, bookdb::Genre::Mystery, 4.8, 156},
+                                {"Pride and Prejudice", "Jane Austen", 1813, bookdb::Genre::Fiction, 4.6, 178},
+                                {"The Catcher in the Rye", "J.D. Salinger", 1951, bookdb::Genre::Fiction, 4.3, 112},
+                                {"Brave New World", "Aldous Huxley", 1932, bookdb::Genre::Mystery, 4.5, 98},
+                                {"Jane Eyre", "Charlotte Brontë", 1847, bookdb::Genre::Fiction, 4.3, 110},
+                                {"The Hobbit", "J.R.R. Tolkien", 1937, bookdb::Genre::Fiction, 4.9, 203},
+                                {"Lord of the Flies", "William Golding", 1954, bookdb::Genre::Biography, 4.2, 89}};
+}
+
 TEST(BookDatabase, CreateByConstructor) {
-    bookdb::BookDatabase db{{"Animal Farm", "George Orwell", 1945, bookdb::Genre::Fiction, 4.4, 143},
-                            {"The Great Gatsby", "F. Scott Fitzgerald", 1925, bookdb::Genre::Fiction, 4.5, 120},
-                            {"To Kill a Mockingbird", "Harper Lee", 1960, bookdb::Genre::Fiction, 4.8, 156}};
+    auto db = GetDataBase1();
 
     ASSERT_TRUE(!db.empty());
     ASSERT_EQ(db.size(), 3);
@@ -91,9 +122,7 @@ TEST(BookDatabase, EmplaceBack) {
 }
 
 TEST(BookDatabase, GetBooksAuthors) {
-    bookdb::BookDatabase db{{"Animal Farm", "George Orwell", 1945, bookdb::Genre::Fiction, 4.4, 143},
-                            {"The Great Gatsby", "F. Scott Fitzgerald", 1925, bookdb::Genre::Fiction, 4.5, 120},
-                            {"To Kill a Mockingbird", "Harper Lee", 1960, bookdb::Genre::Fiction, 4.8, 156}};
+    auto db = GetDataBase1();
 
     ASSERT_TRUE(!db.GetBooks().empty());
     ASSERT_TRUE(!db.GetAuthors().empty());
@@ -108,9 +137,7 @@ TEST(BookDatabase, GetBooksAuthors) {
 }
 
 TEST(BookDatabase, SomeBooksOneAuthor) {
-    bookdb::BookDatabase db{{"Animal Farm", "George Orwell", 1945, bookdb::Genre::Fiction, 4.4, 143},
-                            {"Animal Farm1", "George Orwell", 1946, bookdb::Genre::Fiction, 4.3, 142},
-                            {"Animal Farm2", "George Orwell", 1947, bookdb::Genre::Fiction, 4.2, 141}};
+    bookdb::BookDatabase db = GetDataBase2();
 
     ASSERT_FALSE(db.GetBooks().empty());
     ASSERT_FALSE(db.GetAuthors().empty());
@@ -164,23 +191,14 @@ TEST(BookDatabase, Aliases) {
 
 TEST(Statistics, Histogram) {
     {
-        bookdb::BookDatabase db{{"Animal Farm", "George Orwell", 1945, bookdb::Genre::Fiction, 4.4, 143},
-                                {"Animal Farm1", "George Orwell", 1946, bookdb::Genre::Fiction, 4.3, 142},
-                                {"Animal Farm2", "George Orwell", 1947, bookdb::Genre::Fiction, 4.2, 141}};
-
+        bookdb::BookDatabase db = GetDataBase2();
         auto result = bookdb::buildAuthorHistogramFlat(db);
         ASSERT_EQ(result.size(), 1);
         ASSERT_EQ(result.begin()->first, "George Orwell");
         ASSERT_EQ(result.begin()->second, 3);
     }
     {
-        bookdb::BookDatabase db{{"Animal Farm", "George Orwell", 1945, bookdb::Genre::Fiction, 4.4, 143},
-                                {"The Great Gatsby", "F. Scott Fitzgerald", 1925, bookdb::Genre::Fiction, 4.5, 120},
-                                {"To Kill a Mockingbird", "Harper Lee", 1960, bookdb::Genre::Fiction, 4.8, 156},
-                                {"Animal Farm1", "George Orwell", 1946, bookdb::Genre::Fiction, 4.3, 142},
-                                {"Animal Farm2", "George Orwell", 1947, bookdb::Genre::Fiction, 4.2, 141},
-                                {"To Kill a Mockingbird2", "Harper Lee", 1961, bookdb::Genre::Fiction, 4.8, 16}};
-
+        bookdb::BookDatabase db = GetDataBase3();
         auto result = bookdb::buildAuthorHistogramFlat(db);
         ASSERT_EQ(result.size(), 3);
         ASSERT_EQ(result.begin()->first, "F. Scott Fitzgerald");
@@ -194,22 +212,14 @@ TEST(Statistics, Histogram) {
 
 TEST(Statistics, GenreRatings) {
     {
-        bookdb::BookDatabase db{{"Animal Farm", "George Orwell", 1945, bookdb::Genre::Fiction, 4.4, 143},
-                                {"Animal Farm1", "George Orwell", 1946, bookdb::Genre::Fiction, 4.3, 142},
-                                {"Animal Farm2", "George Orwell", 1947, bookdb::Genre::Fiction, 4.2, 141}};
-
+        bookdb::BookDatabase db = GetDataBase2();
         auto result = bookdb::calculateGenreRatings(db.begin(), db.end());
         ASSERT_EQ(result.size(), 1);
         ASSERT_EQ(result.begin()->first, bookdb::Genre::Fiction);
         ASSERT_EQ(result.begin()->second, 4.3);
     }
     {
-        bookdb::BookDatabase db{{"Animal Farm", "George Orwell", 1945, bookdb::Genre::Fiction, 4.4, 143},
-                                {"The Great Gatsby", "F. Scott Fitzgerald", 1925, bookdb::Genre::Fiction, 4.6, 120},
-                                {"To Kill a Mockingbird", "Harper Lee", 1960, bookdb::Genre::Mystery, 4.8, 156},
-                                {"Animal Farm1", "George Orwell", 1946, bookdb::Genre::Mystery, 4.5, 142},
-                                {"Animal Farm2", "George Orwell", 1947, bookdb::Genre::Mystery, 4.2, 141},
-                                {"To Kill a Mockingbird2", "Harper Lee", 1961, bookdb::Genre::Unknown, 4.8, 16}};
+        bookdb::BookDatabase db = GetDataBase3();
 
         auto result = bookdb::calculateGenreRatings(db.begin(), db.end());
         ASSERT_EQ(result.size(), 3);
@@ -224,12 +234,7 @@ TEST(Statistics, GenreRatings) {
 
 TEST(Statistics, RandomBooks) {
     {
-        bookdb::BookDatabase db{{"Animal Farm", "George Orwell", 1945, bookdb::Genre::Fiction, 4.4, 143},
-                                {"The Great Gatsby", "F. Scott Fitzgerald", 1925, bookdb::Genre::Fiction, 4.6, 120},
-                                {"To Kill a Mockingbird", "Harper Lee", 1960, bookdb::Genre::Mystery, 4.8, 156},
-                                {"Animal Farm1", "George Orwell", 1946, bookdb::Genre::Mystery, 4.5, 142},
-                                {"Animal Farm2", "George Orwell", 1947, bookdb::Genre::Mystery, 4.2, 141},
-                                {"To Kill a Mockingbird2", "Harper Lee", 1961, bookdb::Genre::Unknown, 4.8, 16}};
+        bookdb::BookDatabase db = GetDataBase3();
 
         auto result = bookdb::sampleRandomBooks(db, 3);
         ASSERT_EQ(result.size(), 3);
@@ -245,12 +250,7 @@ TEST(Statistics, RandomBooks) {
 }
 
 TEST(Statistics, TopNBy) {
-    bookdb::BookDatabase db{{"Animal Farm", "George Orwell", 1945, bookdb::Genre::Fiction, 4.4, 143},
-                            {"The Great Gatsby", "F. Scott Fitzgerald", 1925, bookdb::Genre::Fiction, 4.6, 120},
-                            {"To Kill a Mockingbird", "Harper Lee", 1960, bookdb::Genre::Mystery, 4.8, 156},
-                            {"Animal Farm1", "George Orwell", 1946, bookdb::Genre::Mystery, 4.5, 142},
-                            {"Animal Farm2", "George Orwell", 1947, bookdb::Genre::Mystery, 4.2, 141},
-                            {"To Kill a Mockingbird2", "Harper Lee", 1961, bookdb::Genre::Unknown, 4.9, 16}};
+    bookdb::BookDatabase db = GetDataBase3();
     {
         auto result = bookdb::getTopNBy(db, 3, bookdb::comp::LessByRating{});
         ASSERT_EQ(result.size(), 3);
@@ -273,15 +273,7 @@ TEST(Statistics, TopNBy) {
 
 TEST(Statistics, AverageRating) {
     {
-        bookdb::BookDatabase db{{"Animal Farm", "George Orwell", 1945, bookdb::Genre::Fiction, 4.4, 143},
-                                {"The Great Gatsby", "F. Scott Fitzgerald", 1925, bookdb::Genre::Fiction, 4.5, 120},
-                                {"To Kill a Mockingbird", "Harper Lee", 1960, bookdb::Genre::Mystery, 4.8, 156},
-                                {"Pride and Prejudice", "Jane Austen", 1813, bookdb::Genre::Fiction, 4.6, 178},
-                                {"The Catcher in the Rye", "J.D. Salinger", 1951, bookdb::Genre::Fiction, 4.3, 112},
-                                {"Brave New World", "Aldous Huxley", 1932, bookdb::Genre::Mystery, 4.5, 98},
-                                {"Jane Eyre", "Charlotte Brontë", 1847, bookdb::Genre::Fiction, 4.3, 110},
-                                {"The Hobbit", "J.R.R. Tolkien", 1937, bookdb::Genre::Fiction, 4.9, 203},
-                                {"Lord of the Flies", "William Golding", 1954, bookdb::Genre::Biography, 4.2, 89}};
+        bookdb::BookDatabase db = GetDataBase4();
 
         auto avr_rating = calculateAverageRating(db);
         ASSERT_DOUBLE_EQ(avr_rating.value(), 4.5);
@@ -299,15 +291,7 @@ TEST(Filters, filterBooks) {
                              [genre](const auto &book) { return book.get().genre == genre; });
     };
 
-    bookdb::BookDatabase db{{"Animal Farm", "George Orwell", 1945, bookdb::Genre::Fiction, 4.4, 143},
-                            {"The Great Gatsby", "F. Scott Fitzgerald", 1925, bookdb::Genre::Fiction, 4.5, 120},
-                            {"To Kill a Mockingbird", "Harper Lee", 1960, bookdb::Genre::Mystery, 4.8, 156},
-                            {"Pride and Prejudice", "Jane Austen", 1813, bookdb::Genre::Fiction, 4.7, 178},
-                            {"The Catcher in the Rye", "J.D. Salinger", 1951, bookdb::Genre::Fiction, 4.3, 112},
-                            {"Brave New World", "Aldous Huxley", 1932, bookdb::Genre::Mystery, 4.5, 98},
-                            {"Jane Eyre", "Charlotte Brontë", 1847, bookdb::Genre::Fiction, 4.6, 110},
-                            {"The Hobbit", "J.R.R. Tolkien", 1937, bookdb::Genre::Fiction, 4.9, 203},
-                            {"Lord of the Flies", "William Golding", 1954, bookdb::Genre::Biography, 4.2, 89}};
+    bookdb::BookDatabase db = GetDataBase4();
     {
         auto result =
             bookdb::filterBooks(db.begin(), db.end(),

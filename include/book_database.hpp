@@ -85,14 +85,7 @@ public:
     const AuthorContainer &GetAuthors() const { return authors_; }
 
 private:
-    void UpdateBookAuthor(auto &book) {
-        if (auto [it, success] = authors_.emplace(book.author); success) {
-            book.author = *it;
-        } else {
-            auto it_f = authors_.find(static_cast<std::string>(book.author));
-            book.author = *it_f;
-        }
-    };
+    void UpdateBookAuthor(auto &book) { book.author = *authors_.emplace(book.author).first; };
 
     BookContainer books_;
     AuthorContainer authors_;
